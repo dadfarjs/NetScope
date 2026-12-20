@@ -1,49 +1,61 @@
 import { useState } from "react";
-import reactLogo from "./assets/react.svg";
 import { invoke } from "@tauri-apps/api/core";
 import "./App.css";
 
 function App() {
-  const [greetMsg, setGreetMsg] = useState("");
-  const [name, setName] = useState("");
+  const [host, setHost] = useState("google.com");
+  const [port, setPort] = useState("443");
+  const [result, setResult] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  async function greet() {
-    // Learn more about Tauri commands at https://tauri.app/develop/calling-rust/
-    setGreetMsg(await invoke("greet", { name }));
+  async function checkConnection(e: React.FormEvent) {
+    e.preventDefault();
+    setLoading(true);
+    setResult("");
+
+    try {
+      const response = await invoke<string>("tcp_check", {
+        host,
+        port: Number(port),
+      });
+
+      setResult(response);
+    } catch (error) {
+      setResult(String(error));
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
-    <main className="container">
-      <h1>Welcome to Tauri + React</h1>
+    <main>
+      <h1>NetScope</h1>
+      <h2>TCP Connection Test</h2>
 
-      <div className="row">
-        <a href="https://vite.dev" target="_blank">
-          <img src="/vite.svg" className="logo vite" alt="Vite logo" />
-        </a>
-        <a href="https://tauri.app" target="_blank">
-          <img src="/tauri.svg" className="logo tauri" alt="Tauri logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <p>Click on the Tauri, Vite, and React logos to learn more.</p>
-
-      <form
-        className="row"
-        onSubmit={(e) => {
-          e.preventDefault();
-          greet();
-        }}
-      >
+      <form onSubmit={checkConnection}>
         <input
-          id="greet-input"
-          onChange={(e) => setName(e.currentTarget.value)}
-          placeholder="Enter a name..."
+          value={host}
+          onChange={(e) => setHost(e.target.value)}
+          placeholder="Host"
+          required
         />
-        <button type="submit">Greet</button>
+
+        <input
+          type="number"
+          value={port}
+          onChange={(e) => setPort(e.target.value)}
+          placeholder="Port"
+          min="1"
+          max="65535"
+          required
+        />
+
+        <button disabled={loading}>
+          {loading ? "Testing..." : "Test Connection"}
+        </button>
       </form>
-      <p>{greetMsg}</p>
+
+      <p>{result}</p>
     </main>
   );
 }
