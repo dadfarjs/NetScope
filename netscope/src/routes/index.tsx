@@ -1,5 +1,5 @@
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { invoke } from "@tauri-apps/api/core";
 import {
@@ -51,6 +51,14 @@ function Dashboard() {
     const [httpResult, setHttpResult] = useState<HttpResult | null>(null);
     const [httpError, setHttpError] = useState("");
     const [httpLoading, setHttpLoading] = useState(false);
+
+    const [monitorActive, setMonitorActive] = useState(false);
+    const [monitorSamples, setMonitorSamples] = useState<number[]>([]);
+    const [monitorStatus, setMonitorStatus] = useState<
+      "online" | "offline" | "checking"
+    >("checking");
+
+    const monitorBusy = useRef(false);
 
 async function runDnsLookup() {
   setDnsLoading(true);
@@ -110,6 +118,66 @@ async function runHttpCheck() {
       setLoading(false);
     }
   }
+useEffect(() => {
+  if (!monitorActive) return;
+
+  let mounted = true;
+
+  const checkNetwork = async () => {
+    if (monitorBusy.current) return;
+
+    monitorBusy.current = true;
+    setMonitorStatus("checking");
+
+    try {
+      const response = await invoke<TcpResult>("tcp_check", {
+        host: host.trim(),
+        port: Number(port),
+      });
+
+      if (!mounted) return;
+
+      setMonitorStatus("online");
+      setMonitorSamples((previous) =>
+        [...previous, response.latencyMs].slice(-30)
+      );
+    } catch {
+      if (!mounted) return;
+
+      setMonitorStatus("offline");
+      setMonitorSamples((previous) =>
+        [...previous, 0].slice(-30)
+      );
+    } finally {
+      monitorBusy.current = false;
+    }
+  };
+
+  void checkNetwork();
+
+  const interval = window.setInterval(checkNetwork, 3000);
+
+  return () => {
+    mounted = false;
+    window.clearInterval(interval);
+  };
+}, [monitorActive, host, port]);
+
+
+const maxLatency = Math.max(...monitorSamples, 1);
+
+const chartPoints = monitorSamples
+  .map((value, index) => {
+    const x =
+      monitorSamples.length <= 1
+        ? 160
+        : (index / (monitorSamples.length - 1)) * 320;
+
+    const y = 90 - (value / maxLatency) * 75;
+
+    return `${x},${y}`;
+  })
+  .join(" ");
 
   return (
     <main className="min-h-screen bg-[#08080b] px-5 pb-28 pt-7 text-white">
@@ -162,7 +230,7 @@ async function runHttpCheck() {
 
             <div className="absolute inset-0 rounded-full bg-[radial-gradient(circle,_rgba(180,160,255,0.12)_0%,_transparent_68%)]" />
 
-            <div className="relative flex size-44 flex-col items-center justify-center rounded-full border border-white/10 bg-gradient-to-br from-[#24232c] via-[#111116] to-[#09090c] shadow-[0_0_55px_rgba(174,151,255,0.12),inset_0_1px_20px_rgba(255,255,255,0.06)]">
+            <div onClick={runTcpTest} className="relative flex size-44 flex-col items-center justify-center rounded-full border border-white/10 bg-gradient-to-br from-[#24232c] via-[#111116] to-[#09090c] shadow-[0_0_55px_rgba(174,151,255,0.12),inset_0_1px_20px_rgba(255,255,255,0.06)]">
               <div className="absolute inset-2 rounded-full border border-white/[0.04]" />
               <Wifi
                 size={30}
@@ -170,7 +238,7 @@ async function runHttpCheck() {
                 className="mb-3 text-[#c5b6ff]"
               />
               <span className="text-4xl font-extralight tracking-tighter">
-                {result ? result.latencyMs : "--"}
+                {result ? result.latencyMs.toFixed(2) : "--"}
               </span>
               <span className="mt-1 text-[10px] tracking-[0.25em] text-white/40">
                 {result ? "MILLISECONDS" : "LATENCY"}
@@ -205,7 +273,7 @@ async function runHttpCheck() {
           <Metric
             icon={<Activity size={15} />}
             label="LATENCY"
-            value={result ? String(result.latencyMs) : "--"}
+            value={result ? String(result.latencyMs.toFixed(4)) : "--"}
             unit="ms"
           />
         </section>
@@ -357,6 +425,114 @@ async function runHttpCheck() {
             )}
           </div>
         </section>
+
+
+        {/* Network Monitor */}
+        <section className="mt-9">
+          <div className="mb-4 flex items-center justify-between">
+            <h2 className="text-sm font-medium">Network Monitor</h2>
+
+            <span className={`text-[10px] tracking-widest ${
+              monitorStatus === "online"
+                ? "text-emerald-400"
+                : monitorStatus === "offline"
+                  ? "text-red-400"
+                  : "text-white/40"
+            }`}>
+              {monitorStatus.toUpperCase()}
+            </span>
+          </div>
+
+          <div className="rounded-3xl border border-white/[0.08] bg-[#17171e] p-5">
+            <div className="mb-5 flex items-center justify-between">
+              <div>
+                <p className="text-xs text-white/40">TCP connection latency</p>
+                <p className="mt-1 text-3xl font-light">
+                  {monitorSamples.length > 0 &&
+                  monitorSamples[monitorSamples.length - 1] > 0
+                    ? `${monitorSamples[monitorSamples.length - 1].toFixed(1)} ms`
+                    : "--"}
+                </p>
+              </div>
+
+              <div className="rounded-xl bg-white/[0.05] p-3 text-[#c5b6ff]">
+                <Activity size={22} />
+              </div>
+            </div>
+
+            <div className="rounded-2xl bg-black/30 p-3">
+              <svg
+                viewBox="0 0 320 100"
+                className="h-28 w-full overflow-visible"
+                preserveAspectRatio="none"
+              >
+                {[25, 50, 75].map((y) => (
+                  <line
+                    key={y}
+                    x1="0"
+                    y1={y}
+                    x2="320"
+                    y2={y}
+                    stroke="white"
+                    strokeOpacity="0.08"
+                    strokeDasharray="4 5"
+                  />
+                ))}
+
+                {monitorSamples.length > 1 && (
+                  <polyline
+                    points={chartPoints}
+                    fill="none"
+                    stroke="#b9a5ff"
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                )}
+              </svg>
+
+              {monitorSamples.length === 0 && (
+                <p className="text-center text-xs text-white/30">
+                  Start monitoring to collect measurements
+                </p>
+              )}
+            </div>
+
+            <div className="mt-4 flex justify-between text-xs text-white/40">
+              <span>{monitorSamples.length} measurements</span>
+              <span>3 second interval</span>
+            </div>
+
+            <div className="my-5 grid grid-cols-[1fr_100px] gap-3">
+              <input
+                value={host}
+                onChange={(e) => {setMonitorActive(false);setHost(e.target.value)}}
+                placeholder="google.com"
+                className="min-w-0 rounded-xl border border-white/10 bg-black/30 px-3 py-3 text-sm outline-none focus:border-[#a998f5]/60"
+              />
+
+              <input
+                type="number"
+                min="1"
+                max="65535"
+                value={port}
+                onChange={(e) => {setMonitorActive(false);setPort(e.target.value)}}
+                className="w-full rounded-xl border border-white/10 bg-black/30 px-3 py-3 text-sm outline-none focus:border-[#a998f5]/60"
+              />
+            </div>
+            <button
+              onClick={() => setMonitorActive((active) => !active)}
+              className={`mt-5 w-full rounded-xl py-3.5 text-sm font-semibold transition ${
+                monitorActive
+                  ? "border border-red-400/20 bg-red-400/10 text-red-400"
+                  : "bg-gradient-to-r from-[#c9baff] to-[#9580e8] text-[#171321]"
+              }`}
+            >
+              {monitorActive ? "Stop Monitoring" : "Start Monitoring"}
+            </button>
+          </div>
+        </section>
+
 
 
         {/* Tools */}
