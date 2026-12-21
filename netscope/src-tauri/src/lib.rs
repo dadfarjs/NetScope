@@ -1,8 +1,12 @@
-
 use serde::Serialize;
 use std::time::{Duration, Instant};
 use tokio::net::TcpStream;
 use tokio::time::timeout;
+
+mod storage;
+
+use tauri::State;
+use tauri::Manager;
 
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -24,7 +28,11 @@ struct HttpResult {
 }
 
 #[tauri::command]
-async fn tcp_check(host: String, port: u16) -> Result<TcpResult, String> {
+async fn tcp_check(
+    host: String,
+    port: u16,
+    db: State<'_, storage::Database>,
+) -> Result<TcpResult, String> {
     let host = host.trim().to_string();
 
     if host.is_empty() || port == 0 {
@@ -34,24 +42,30 @@ async fn tcp_check(host: String, port: u16) -> Result<TcpResult, String> {
     let address = format!("{host}:{port}");
     let start = Instant::now();
 
-    match timeout(
-        Duration::from_secs(5),
-        TcpStream::connect(&address),
-    )
-    .await
-    {
-        Ok(Ok(_stream)) => Ok(TcpResult {
-            host,
-            port,
-            latency_ms: start.elapsed().as_secs_f64() * 1000.0,
-        }),
+    match timeout(Duration::from_secs(5), TcpStream::connect(&address)).await {
+        Ok(Ok(_stream)) => {
+            let latency_ms = start.elapsed().as_secs_f64() * 1000.0;
+
+            if let Err(error) = db.save_tcp_result(&host, port, latency_ms) {
+                eprintln!("Failed to save TCP history: {error}");
+            }
+
+            Ok(TcpResult {
+                host,
+                port,
+                latency_ms,
+            })
+        }
         Ok(Err(error)) => Err(error.to_string()),
         Err(_) => Err("Connection timed out".to_string()),
     }
 }
 
 #[tauri::command]
-async fn dns_lookup(domain: String) -> Result<Vec<String>, String> {
+async fn dns_lookup(
+    domain: String,
+    db: State<'_, storage::Database>,
+) -> Result<Vec<String>, String> {
     let domain = domain.trim();
 
     if domain.is_empty() {
@@ -62,9 +76,7 @@ async fn dns_lookup(domain: String) -> Result<Vec<String>, String> {
         .await
         .map_err(|error| error.to_string())?;
 
-    let mut ips: Vec<String> = addresses
-        .map(|address| address.ip().to_string())
-        .collect();
+    let mut ips: Vec<String> = addresses.map(|address| address.ip().to_string()).collect();
 
     ips.sort();
     ips.dedup();
@@ -73,15 +85,21 @@ async fn dns_lookup(domain: String) -> Result<Vec<String>, String> {
         return Err("No IP addresses found".to_string());
     }
 
+    if let Err(error) = db.save_dns_result(domain, &ips) {
+        eprintln!("Failed to save DNS history: {error}");
+    }
+
     Ok(ips)
 }
 
 #[tauri::command]
-async fn http_check(url: String) -> Result<HttpResult, String> {
+async fn http_check(
+    url: String,
+    db: State<'_, storage::Database>,
+) -> Result<HttpResult, String> {
     let url = url.trim().to_string();
 
-    let parsed = reqwest::Url::parse(&url)
-        .map_err(|error| error.to_string())?;
+    let parsed = reqwest::Url::parse(&url).map_err(|error| error.to_string())?;
 
     if !matches!(parsed.scheme(), "http" | "https") {
         return Err("Only HTTP and HTTPS are supported".to_string());
@@ -114,6 +132,17 @@ async fn http_check(url: String) -> Result<HttpResult, String> {
 
     let final_url = response.url().to_string();
 
+    if let Err(error) = db.save_http_result(
+        &url,
+        status,
+        latency_ms,
+        content_length,
+        server.as_deref(),
+        &final_url,
+    ) {
+        eprintln!("Failed to save HTTP history: {error}");
+    }
+
     Ok(HttpResult {
         url,
         status,
@@ -124,15 +153,146 @@ async fn http_check(url: String) -> Result<HttpResult, String> {
     })
 }
 
+#[tauri::command]
+fn get_tcp_history(
+    db: State<'_, storage::Database>,
+    limit: Option<u32>,
+) -> Result<Vec<storage::TcpHistoryItem>, String> {
+    db.get_tcp_history(limit.unwrap_or(50).clamp(1, 200))
+}
+
+#[tauri::command]
+fn get_dns_history(
+    db: State<'_, storage::Database>,
+    limit: Option<u32>,
+) -> Result<Vec<storage::DnsHistoryItem>, String> {
+    db.get_dns_history(limit.unwrap_or(50).clamp(1, 200))
+}
+
+#[tauri::command]
+fn get_http_history(
+    db: State<'_, storage::Database>,
+    limit: Option<u32>,
+) -> Result<Vec<storage::HttpHistoryItem>, String> {
+    db.get_http_history(limit.unwrap_or(50).clamp(1, 200))
+}
+
+
+#[tauri::command]
+fn start_monitor_session(
+    host: String,
+    port: u16,
+    db: State<'_, storage::Database>,
+) -> Result<i64, String> {
+    let host = host.trim();
+
+    if host.is_empty() || port == 0 {
+        return Err("Invalid host or port".to_string());
+    }
+
+    db.start_monitor_session(host, port)
+}
+
+#[tauri::command]
+fn save_monitor_sample(
+    session_id: i64,
+    latency_ms: Option<f64>,
+    db: State<'_, storage::Database>,
+) -> Result<(), String> {
+    if let Some(latency) = latency_ms {
+        if !latency.is_finite() || latency < 0.0 {
+            return Err("Invalid latency value".to_string());
+        }
+    }
+
+    db.save_monitor_sample(session_id, latency_ms)
+}
+
+#[tauri::command]
+fn end_monitor_session(
+    session_id: i64,
+    db: State<'_, storage::Database>,
+) -> Result<(), String> {
+    db.end_monitor_session(session_id)
+}
+
+#[tauri::command]
+fn get_monitor_history(
+    db: State<'_, storage::Database>,
+    limit: Option<u32>,
+) -> Result<Vec<storage::MonitorSessionItem>, String> {
+    db.get_monitor_history(limit.unwrap_or(50).clamp(1, 200))
+}
+
+
+#[tauri::command]
+async fn monitor_check(
+    host: String,
+    port: u16,
+) -> Result<TcpResult, String> {
+    let host = host.trim().to_string();
+
+    if host.is_empty() || port == 0 {
+        return Err("Invalid host or port".to_string());
+    }
+
+    let address = format!("{host}:{port}");
+    let start = Instant::now();
+
+    match timeout(Duration::from_secs(5), TcpStream::connect(&address)).await {
+        Ok(Ok(_stream)) => Ok(TcpResult {
+            host,
+            port,
+            latency_ms: start.elapsed().as_secs_f64() * 1000.0,
+        }),
+        Ok(Err(error)) => Err(error.to_string()),
+        Err(_) => Err("Connection timed out".to_string()),
+    }
+}
+
+#[tauri::command]
+fn clear_monitor_history(
+    db: State<'_, storage::Database>,
+) -> Result<(), String> {
+    db.clear_monitor_history()
+}
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
+        .setup(|app| {
+            let data_dir = app.path().app_data_dir()?;
+
+            std::fs::create_dir_all(&data_dir)?;
+
+            let database_path = data_dir.join("netscope.db");
+
+            let database = storage::Database::new(&database_path)?;
+
+            let recovered = database.close_unfinished_sessions()?;
+
+            if recovered > 0 {
+                println!("Recovered {recovered} unfinished monitor sessions");
+            }
+
+            app.manage(database);
+
+            Ok(())
+        })
         .invoke_handler(tauri::generate_handler![
             tcp_check,
             dns_lookup,
-            http_check
+            http_check,
+            get_tcp_history,
+            get_dns_history,
+            get_http_history,
+            start_monitor_session,
+            save_monitor_sample,
+            end_monitor_session,
+            clear_monitor_history,
+            get_monitor_history,
+            monitor_check
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
