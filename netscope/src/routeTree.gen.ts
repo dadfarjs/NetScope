@@ -10,33 +10,102 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ConnectedDevicesIndexRouteImport } from './routes/connected-devices/index'
+import { Route as HistoryIndexRouteImport } from './routes/history/index'
+import { Route as HistorySessionIdRouteImport } from './routes/history/$sessionId'
+import { Route as SettingsSettingsRouteImport } from './routes/settings/settings'
+import { Route as TestsIndexRouteImport } from './routes/tests/index'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ConnectedDevicesIndexRoute = ConnectedDevicesIndexRouteImport.update({
+  id: '/connected-devices/',
+  path: '/connected-devices/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HistoryIndexRoute = HistoryIndexRouteImport.update({
+  id: '/history/',
+  path: '/history/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HistorySessionIdRoute = HistorySessionIdRouteImport.update({
+  id: '/history/$sessionId',
+  path: '/history/$sessionId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SettingsSettingsRoute = SettingsSettingsRouteImport.update({
+  id: '/settings/settings',
+  path: '/settings/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TestsIndexRoute = TestsIndexRouteImport.update({
+  id: '/tests/',
+  path: '/tests/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/history/$sessionId': typeof HistorySessionIdRoute
+  '/settings/settings': typeof SettingsSettingsRoute
+  '/connected-devices/': typeof ConnectedDevicesIndexRoute
+  '/history/': typeof HistoryIndexRoute
+  '/tests/': typeof TestsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/history/$sessionId': typeof HistorySessionIdRoute
+  '/settings/settings': typeof SettingsSettingsRoute
+  '/connected-devices': typeof ConnectedDevicesIndexRoute
+  '/history': typeof HistoryIndexRoute
+  '/tests': typeof TestsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/history/$sessionId': typeof HistorySessionIdRoute
+  '/settings/settings': typeof SettingsSettingsRoute
+  '/connected-devices/': typeof ConnectedDevicesIndexRoute
+  '/history/': typeof HistoryIndexRoute
+  '/tests/': typeof TestsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/history/$sessionId'
+    | '/settings/settings'
+    | '/connected-devices/'
+    | '/history/'
+    | '/tests/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/history/$sessionId'
+    | '/settings/settings'
+    | '/connected-devices'
+    | '/history'
+    | '/tests'
+  id:
+    | '__root__'
+    | '/'
+    | '/history/$sessionId'
+    | '/settings/settings'
+    | '/connected-devices/'
+    | '/history/'
+    | '/tests/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  HistorySessionIdRoute: typeof HistorySessionIdRoute
+  SettingsSettingsRoute: typeof SettingsSettingsRoute
+  ConnectedDevicesIndexRoute: typeof ConnectedDevicesIndexRoute
+  HistoryIndexRoute: typeof HistoryIndexRoute
+  TestsIndexRoute: typeof TestsIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +117,51 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/connected-devices/': {
+      id: '/connected-devices/'
+      path: '/connected-devices'
+      fullPath: '/connected-devices/'
+      preLoaderRoute: typeof ConnectedDevicesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/history/': {
+      id: '/history/'
+      path: '/history'
+      fullPath: '/history/'
+      preLoaderRoute: typeof HistoryIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/history/$sessionId': {
+      id: '/history/$sessionId'
+      path: '/history/$sessionId'
+      fullPath: '/history/$sessionId'
+      preLoaderRoute: typeof HistorySessionIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/settings/settings': {
+      id: '/settings/settings'
+      path: '/settings/settings'
+      fullPath: '/settings/settings'
+      preLoaderRoute: typeof SettingsSettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tests/': {
+      id: '/tests/'
+      path: '/tests'
+      fullPath: '/tests/'
+      preLoaderRoute: typeof TestsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  HistorySessionIdRoute: HistorySessionIdRoute,
+  SettingsSettingsRoute: SettingsSettingsRoute,
+  ConnectedDevicesIndexRoute: ConnectedDevicesIndexRoute,
+  HistoryIndexRoute: HistoryIndexRoute,
+  TestsIndexRoute: TestsIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -3,6 +3,7 @@ use std::time::{Duration, Instant};
 use tokio::net::TcpStream;
 use tokio::time::timeout;
 
+mod network_discovery;
 mod storage;
 
 use tauri::State;
@@ -257,6 +258,32 @@ fn clear_monitor_history(
     db.clear_monitor_history()
 }
 
+#[tauri::command]
+async fn check_internet() -> bool {
+    let client = match reqwest::Client::builder()
+        .timeout(Duration::from_secs(2000))
+        .build()
+    {
+        Ok(client) => client,
+        Err(_) => return false,
+    };
+
+    match client
+        .get("https://connectivitycheck.gstatic.com/generate_204")
+        .send()
+        .await
+    {
+        Ok(response) => response.status().as_u16() == 204,
+        Err(_) => false,
+    }
+}
+
+#[tauri::command]
+async fn scan_local_network(
+) -> Result<network_discovery::NetworkScanResult, String> {
+    network_discovery::scan_local_network().await
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -281,18 +308,20 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
-            tcp_check,
             dns_lookup,
+            check_internet,
+            clear_monitor_history,
+            end_monitor_session,
             http_check,
-            get_tcp_history,
             get_dns_history,
             get_http_history,
-            start_monitor_session,
-            save_monitor_sample,
-            end_monitor_session,
-            clear_monitor_history,
             get_monitor_history,
-            monitor_check
+            get_tcp_history,
+            monitor_check,
+            save_monitor_sample,
+            scan_local_network,
+            start_monitor_session,
+            tcp_check,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
