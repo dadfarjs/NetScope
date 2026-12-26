@@ -1,13 +1,25 @@
-use tauri::{AppHandle, command, Runtime};
+use tauri::{command, AppHandle, Runtime};
 
-use crate::models::*;
-use crate::Result;
-use crate::NetworkInfoExt;
+use crate::models::{
+    NetworkInfoResponse,
+    NetworkScanResult,
+};
+
+use crate::{
+    NetworkInfoExt,
+    Result,
+};
 
 #[command]
-pub(crate) async fn ping<R: Runtime>(
+pub(crate) async fn get_network_info<R: Runtime>(
     app: AppHandle<R>,
-    payload: PingRequest,
-) -> Result<PingResponse> {
-    app.network_info().ping(payload)
+) -> Result<NetworkInfoResponse> {
+    app.network_info().get_network_info()
+}
+
+#[command]
+pub(crate) async fn scan_local_network<R: Runtime>(
+    app: AppHandle<R>,
+) -> Result<NetworkScanResult> {
+    app.network_info().scan_local_network()
 }

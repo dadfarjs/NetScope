@@ -1,3 +1,13 @@
+[[permission]]
+identifier = "allow-get-network-info"
+description = "Enables the get_network_info command."
+commands.allow = ["get_network_info"]
+
+[[permission]]
+identifier = "deny-get-network-info"
+description = "Denies the get_network_info command."
+commands.deny = ["get_network_info"]
+
 [default]
-description = "Default permissions for the plugin"
-permissions = ["allow-ping"]
+description = "Default permissions for network-info."
+permissions = ["allow-get-network-info"]

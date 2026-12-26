@@ -1,13 +1,11 @@
 use serde::Serialize;
 use std::time::{Duration, Instant};
+use tauri::{Manager, State};
 use tokio::net::TcpStream;
 use tokio::time::timeout;
 
 mod network_discovery;
 mod storage;
-
-use tauri::State;
-use tauri::Manager;
 
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -77,7 +75,9 @@ async fn dns_lookup(
         .await
         .map_err(|error| error.to_string())?;
 
-    let mut ips: Vec<String> = addresses.map(|address| address.ip().to_string()).collect();
+    let mut ips: Vec<String> = addresses
+        .map(|address| address.ip().to_string())
+        .collect();
 
     ips.sort();
     ips.dedup();
@@ -100,14 +100,15 @@ async fn http_check(
 ) -> Result<HttpResult, String> {
     let url = url.trim().to_string();
 
-    let parsed = reqwest::Url::parse(&url).map_err(|error| error.to_string())?;
+    let parsed = reqwest::Url::parse(&url)
+        .map_err(|error| error.to_string())?;
 
     if !matches!(parsed.scheme(), "http" | "https") {
         return Err("Only HTTP and HTTPS are supported".to_string());
     }
 
     let client = reqwest::Client::builder()
-        .timeout(std::time::Duration::from_secs(15))
+        .timeout(Duration::from_secs(15))
         .redirect(reqwest::redirect::Policy::limited(5))
         .build()
         .map_err(|error| error.to_string())?;
@@ -122,7 +123,6 @@ async fn http_check(
 
     let latency_ms = start.elapsed().as_secs_f64() * 1000.0;
     let status = response.status().as_u16();
-
     let content_length = response.content_length();
 
     let server = response
@@ -178,7 +178,6 @@ fn get_http_history(
     db.get_http_history(limit.unwrap_or(50).clamp(1, 200))
 }
 
-
 #[tauri::command]
 fn start_monitor_session(
     host: String,
@@ -225,7 +224,6 @@ fn get_monitor_history(
     db.get_monitor_history(limit.unwrap_or(50).clamp(1, 200))
 }
 
-
 #[tauri::command]
 async fn monitor_check(
     host: String,
@@ -261,7 +259,7 @@ fn clear_monitor_history(
 #[tauri::command]
 async fn check_internet() -> bool {
     let client = match reqwest::Client::builder()
-        .timeout(Duration::from_secs(2000))
+        .timeout(Duration::from_secs(2))
         .build()
     {
         Ok(client) => client,
@@ -280,21 +278,22 @@ async fn check_internet() -> bool {
 
 #[tauri::command]
 async fn scan_local_network(
+    app: tauri::AppHandle,
 ) -> Result<network_discovery::NetworkScanResult, String> {
-    network_discovery::scan_local_network().await
+    network_discovery::scan_local_network(app).await
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_network_info::init())
         .setup(|app| {
             let data_dir = app.path().app_data_dir()?;
 
             std::fs::create_dir_all(&data_dir)?;
 
             let database_path = data_dir.join("netscope.db");
-
             let database = storage::Database::new(&database_path)?;
 
             let recovered = database.close_unfinished_sessions()?;
@@ -308,20 +307,20 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
+            tcp_check,
             dns_lookup,
-            check_internet,
-            clear_monitor_history,
-            end_monitor_session,
             http_check,
+            get_tcp_history,
             get_dns_history,
             get_http_history,
-            get_monitor_history,
-            get_tcp_history,
-            monitor_check,
-            save_monitor_sample,
-            scan_local_network,
             start_monitor_session,
-            tcp_check,
+            save_monitor_sample,
+            end_monitor_session,
+            get_monitor_history,
+            monitor_check,
+            clear_monitor_history,
+            check_internet,
+            scan_local_network,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

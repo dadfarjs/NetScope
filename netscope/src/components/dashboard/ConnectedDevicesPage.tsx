@@ -235,7 +235,7 @@ export function ConnectedDevicesPage({
             >
               <div className="flex items-center gap-3">
                 <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[#a78bfa]/10 text-[#c5b6ff]">
-                  <DeviceIcon type={device.type} />
+                  {/* <DeviceIcon type={device.type} /> */}
                 </div>
 
                 <div className="min-w-0 flex-1">

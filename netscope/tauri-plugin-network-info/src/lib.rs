@@ -1,48 +1,61 @@
-use tauri::{
-  plugin::{Builder, TauriPlugin},
-  Manager, Runtime,
-};
-
-pub use models::*;
+mod commands;
 
 #[cfg(desktop)]
 mod desktop;
+
+mod error;
+
 #[cfg(mobile)]
 mod mobile;
 
-mod commands;
-mod error;
 mod models;
 
 pub use error::{Error, Result};
+pub use models::{
+    ConnectedDevice,
+    NetworkInfoResponse,
+    NetworkScanResult,
+    RouterInfo,
+};
 
 #[cfg(desktop)]
-use desktop::NetworkInfo;
+pub use desktop::NetworkInfo;
+
 #[cfg(mobile)]
-use mobile::NetworkInfo;
+pub use mobile::NetworkInfo;
 
-/// Extensions to [`tauri::App`], [`tauri::AppHandle`] and [`tauri::Window`] to access the network-info APIs.
+use tauri::{
+    plugin::{Builder, TauriPlugin},
+    Manager,
+    Runtime,
+};
+
 pub trait NetworkInfoExt<R: Runtime> {
-  fn network_info(&self) -> &NetworkInfo<R>;
+    fn network_info(&self) -> &NetworkInfo<R>;
 }
 
-impl<R: Runtime, T: Manager<R>> crate::NetworkInfoExt<R> for T {
-  fn network_info(&self) -> &NetworkInfo<R> {
-    self.state::<NetworkInfo<R>>().inner()
-  }
+impl<R: Runtime, T: Manager<R>> NetworkInfoExt<R> for T {
+    fn network_info(&self) -> &NetworkInfo<R> {
+        self.state::<NetworkInfo<R>>().inner()
+    }
 }
 
-/// Initializes the plugin.
 pub fn init<R: Runtime>() -> TauriPlugin<R> {
-  Builder::new("network-info")
-    .invoke_handler(tauri::generate_handler![commands::ping])
-    .setup(|app, api| {
-      #[cfg(mobile)]
-      let network_info = mobile::init(app, api)?;
-      #[cfg(desktop)]
-      let network_info = desktop::init(app, api)?;
-      app.manage(network_info);
-      Ok(())
-    })
-    .build()
+    Builder::new("network-info")
+        .invoke_handler(tauri::generate_handler![
+            commands::get_network_info,
+            commands::scan_local_network,
+        ])
+        .setup(|app, api| {
+            #[cfg(mobile)]
+            let network_info = mobile::init(app, api)?;
+
+            #[cfg(desktop)]
+            let network_info = desktop::init(app, api)?;
+
+            app.manage(network_info);
+
+            Ok(())
+        })
+        .build()
 }
