@@ -6,15 +6,15 @@ NetScope is a personal software engineering project focused on exploring network
 
 ## Overview
 
-NetScope brings several practical network troubleshooting tools into one interface. It combines a React-based dashboard with native Rust commands, while keeping local data access inside the backend.
+NetScope brings practical network troubleshooting tools into one interface. It combines a React-based dashboard with native Rust commands, while keeping local data access inside the backend.
 
 ## Features
 
 - **Connection status** — checks whether the device can reach the internet.
 - **TCP connection test** — tests connectivity to a configurable host and port, and measures connection latency.
-- **DNS lookup** — resolves a domain and displays its returned IP addresses, including IPv4 and IPv6 when available.
+- **DNS lookup** — resolves a domain and displays returned IP addresses, including IPv4 and IPv6 when available.
 - **HTTP diagnostics** — sends an HTTP(S) request and reports response status, request latency, content length, server header when available, and final URL after redirects.
-- **Network monitoring** — records repeated latency samples for a target host and presents monitoring metrics such as average latency, jitter, and packet loss.
+- **Network monitoring** — records repeated latency samples for a target host and presents metrics such as average latency, jitter, and packet loss.
 - **Test history** — stores TCP, DNS, HTTP, and monitoring results locally.
 - **Local network discovery (experimental)** — an in-progress feature for discovering connected devices and collecting available router/network information. Results depend on Android version, device permissions, and network restrictions; device identification is not yet reliable on every network.
 
@@ -59,7 +59,6 @@ The frontend does not access SQLite directly. Database operations are handled by
 
 The current Android dashboard:
 
-<!-- Add the screenshot file at: docs/netscope-dashboard.webp -->
 ![NetScope Android dashboard](./docs/netscope-dashboard.webp)
 
 ## Getting Started
