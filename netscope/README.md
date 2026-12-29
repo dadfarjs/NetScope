@@ -18,8 +18,6 @@ NetScope brings practical network troubleshooting tools into one interface. It c
 - **Test history** — stores TCP, DNS, HTTP, and monitoring results locally.
 - **Local network discovery (experimental)** — an in-progress feature for discovering connected devices and collecting available router/network information. Results depend on Android version, device permissions, and network restrictions; device identification is not yet reliable on every network.
 
-> **Development status:** NetScope is a work in progress. Download/upload bandwidth measurement is not implemented yet, and local network device discovery is still experimental.
-
 ## Technology Stack
 
 ### Frontend
@@ -120,4 +118,4 @@ NetScope is also a hands-on learning project. Its goals include:
 
 ## License
 
-No license has been specified yet.
+This project is licensed under the [MIT License](../LICENSE).
