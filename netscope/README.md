@@ -55,9 +55,19 @@ The application uses a clear frontend/native-backend boundary:
 
 The frontend does not access SQLite directly. Database operations are handled by Rust.
 
-## Android Screenshot
+## Android Dashboard
 
-![NetScope Android dashboard](./docs/netscope-dashboard.webp)
+The screenshot is split into three vertically stacked parts to preserve readability in GitHub's README view.
+
+<p align="center">
+  <img src="./docs/netscope-dashboard-1.svg" alt="NetScope Android dashboard — top section" width="320" />
+</p>
+<p align="center">
+  <img src="./docs/netscope-dashboard-2.svg" alt="NetScope Android dashboard — middle section" width="320" />
+</p>
+<p align="center">
+  <img src="./docs/netscope-dashboard-3.svg" alt="NetScope Android dashboard — bottom section" width="320" />
+</p>
 
 ## Getting Started
 
