@@ -57,16 +57,9 @@ The frontend does not access SQLite directly. Database operations are handled by
 
 ## Android Dashboard
 
-The screenshot is split into three vertically stacked parts to preserve readability in GitHub's README view.
-
 <p align="center">
-  <img src="./docs/netscope-dashboard-1.svg" alt="NetScope Android dashboard — top section" width="320" />
-</p>
-<p align="center">
-  <img src="./docs/netscope-dashboard-2.svg" alt="NetScope Android dashboard — middle section" width="320" />
-</p>
-<p align="center">
-  <img src="./docs/netscope-dashboard-3.svg" alt="NetScope Android dashboard — bottom section" width="320" />
+  <img src="./docs/netscope-dashboard-1.svg" alt="NetScope Android dashboard — top section" width="48%" />
+  <img src="./docs/netscope-dashboard-3.svg" alt="NetScope Android dashboard — lower section" width="48%" />
 </p>
 
 ## Getting Started
