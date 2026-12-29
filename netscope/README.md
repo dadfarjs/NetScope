@@ -55,12 +55,6 @@ The application uses a clear frontend/native-backend boundary:
 
 The frontend does not access SQLite directly. Database operations are handled by Rust.
 
-## Screenshot
-
-The current Android dashboard:
-
-![NetScope Android dashboard](./docs/netscope-dashboard.webp)
-
 ## Getting Started
 
 ### Prerequisites
