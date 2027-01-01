@@ -18,4 +18,10 @@ impl<R: Runtime> NetworkInfo<R> {
     ) -> crate::Result<NetworkInfoResponse> {
         Err(crate::Error::UnsupportedPlatform)
     }
+
+    pub fn scan_local_network(
+        &self,
+    ) -> crate::Result<NetworkScanResult> {
+        Err(crate::Error::UnsupportedPlatform)
+    }
 }

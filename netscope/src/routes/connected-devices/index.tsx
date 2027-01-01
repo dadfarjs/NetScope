@@ -8,6 +8,8 @@ import { useDashboard } from "../index/-useDashboard";
 import { invoke } from "@tauri-apps/api/core";
 import { useEffect, useState } from "react";
 
+import { BottomNavigation } from "@/components/dashboard/BottomNavigation";
+
 export const Route = createFileRoute("/connected-devices/")({
   component: RouteComponent,
 });
@@ -47,13 +49,16 @@ function RouteComponent() {
   }, []);
 
   return (
-    <ConnectedDevicesPage
-      devices={devices}
-      router={routerInfo}
-      loading={dashboard.loading}
-      error={dashboard.error}
-      onRefresh={scanNetwork}
-      onBack={() => navigate({ to: "/" })}
-    />
+    <>
+      <ConnectedDevicesPage
+        devices={devices}
+        router={routerInfo}
+        loading={dashboard.loading}
+        error={dashboard.error}
+        onRefresh={scanNetwork}
+        onBack={() => navigate({ to: "/" })}
+      />
+      <BottomNavigation />
+    </>
   );
 }

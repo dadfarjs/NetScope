@@ -13,7 +13,6 @@ import {
   Cable,
   Globe,
   ShieldCheck,
-  Cpu,
   Network,
   Radio,
 } from "lucide-react";
@@ -67,7 +66,7 @@ type ConnectedDevicesPageProps = {
   onBack: () => void;
 };
 
-function DeviceIcon({ type }: { type: DeviceType }) {
+function DeviceIcon({ type, size = 20 }: { type: DeviceType; size?: number }) {
   const icons = {
     phone: Smartphone,
     tablet: Tablet,
@@ -82,7 +81,7 @@ function DeviceIcon({ type }: { type: DeviceType }) {
 
   const Icon = icons[type];
 
-  return <Icon size={20} aria-hidden="true" />;
+  return <Icon size={size} aria-hidden="true" />;
 }
 
 function InfoItem({ label, value }: { label: string; value?: string | null }) {
@@ -234,8 +233,10 @@ export function ConnectedDevicesPage({
               className="rounded-2xl border border-[#39304f] bg-[#15121f] p-4"
             >
               <div className="flex items-center gap-3">
-                <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[#a78bfa]/10 text-[#c5b6ff]">
-                  {/* <DeviceIcon type={device.type} /> */}
+                <div className="flex size-14 items-center justify-center rounded-2xl border border-[#292936] bg-[#a78bfa]/10 text-[#c5b6ff] hover:bg-[#22212e] disabled:opacity-40">
+                  {device?.type ? (
+                    <DeviceIcon type={device?.type} size={19} />
+                  ) : null}
                 </div>
 
                 <div className="min-w-0 flex-1">

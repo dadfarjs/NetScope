@@ -79,7 +79,7 @@ export function TcpTestSection({
           type="button"
           onClick={onRunTest}
           disabled={loading || !host.trim() || !isPortValid}
-          className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-violet-700 to-violet-900 py-3.5 text-sm font-semibold text-[#171321] shadow-[0_0_25px_rgba(169,146,255,0.18)] transition hover:brightness-110 disabled:opacity-50"
+          className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#330662] to-[#240247] py-3.5 text-sm font-semibold text-[#171321] shadow-[0_0_25px_rgba(169,146,255,0.18)] transition hover:brightness-110 disabled:opacity-50"
         >
           <Play size={16} fill="currentColor" aria-hidden="true" />
           {loading ? "Testing connection..." : "Start test"}
