@@ -126,7 +126,7 @@ export function ConnectedDevicesPage({
       <header className="mb-7 flex items-center justify-between">
         <button
           onClick={onBack}
-          className="flex size-14 items-center justify-center rounded-2xl border border-[#292936] bg-[#a78bfa]/10 text-[#c5b6ff] hover:bg-[#22212e] disabled:opacity-40"
+          className="rounded-full border border-white/10 hover:border-[#661ab8]! p-2.5 text-[#661ab8]! hover:text-[#9f55ee]!"
           aria-label="Go back"
         >
           <ArrowLeft size={19} />
@@ -142,7 +142,7 @@ export function ConnectedDevicesPage({
         <button
           onClick={onRefresh}
           disabled={loading}
-          className="flex size-14 items-center justify-center rounded-2xl border border-[#292936] bg-[#a78bfa]/10 text-[#c5b6ff] hover:bg-[#22212e] disabled:opacity-40"
+          className="rounded-full border border-white/10 p-2.5 text-white/60"
         >
           <RefreshCw size={17} className={loading ? "animate-spin" : ""} />
         </button>

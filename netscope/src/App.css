@@ -86,21 +86,21 @@
 
 a {
   font-weight: 500;
-  color: #646cff;
+  color: #661ab8;
   text-decoration: inherit;
 }
 
 a:hover {
-  color: #535bf2;
+  color: #9f55ee;
 }
 
 h1 {
   text-align: center;
 }
 
-input,
-button {
+input {
   border-radius: 8px;
+  border: 1px solid transparent;
   padding: 0.6em 1.2em;
   font-size: 1em;
   font-weight: 500;
@@ -109,12 +109,15 @@ button {
 }
 
 button {
+  font-size: 1em;
+  font-weight: 500;
+  font-family: inherit;
+}
+
+button {
   cursor: pointer;
 }
 
-button:hover {
-  border-color: oklch(38% 0.189 293.745);
-}
 button:active {
   border-color: oklch(28.3% 0.141 291.089);
   background-color: #e8e8e8;
@@ -136,7 +139,7 @@ button {
   }
 
   a:hover {
-    color: #24c8db;
+    color: #9f55ee;
   }
 
   input,

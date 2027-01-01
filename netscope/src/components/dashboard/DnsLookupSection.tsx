@@ -1,3 +1,6 @@
+import { writeText } from "@tauri-apps/plugin-clipboard-manager";
+import { CopyIcon } from "lucide-react";
+
 type DnsLookupSectionProps = {
   domain: string;
   results: string[];
@@ -45,9 +48,20 @@ export function DnsLookupSection({
         {results.map((ip) => (
           <div
             key={ip}
-            className="mt-3 rounded-xl bg-black/30 p-3 font-mono text-sm text-emerald-400"
+            className="flex flex-row items-center justify-between mt-3 rounded-xl bg-black/30 p-3 font-mono text-sm "
           >
-            {ip}
+            <p className="text-emerald-400">{ip}</p>
+
+            <button
+              onClick={() => writeText(ip)}
+              className="flex size-10 items-center justify-center bg-[#a78bfa]/10 text-[#c5b6ff] disabled:opacity-40"
+              aria-label="Go back"
+            >
+              <CopyIcon
+                size={19}
+                className="hover:text-[#9f55ee] active:text-[#661ab8]"
+              />
+            </button>
           </div>
         ))}
 

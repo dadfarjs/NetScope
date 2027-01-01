@@ -7,7 +7,6 @@ import { DashboardLayout } from "../components/dashboard/DashboardLayout";
 import { DnsLookupSection } from "../components/dashboard/DnsLookupSection";
 import { HttpDiagnosticsSection } from "../components/dashboard/HttpDiagnosticsSection";
 import { MonitorHistorySection } from "../components/dashboard/MonitorHistorySection";
-import { MonitorMetrics } from "../components/dashboard/MonitorMetrics";
 import { NetworkMonitorSection } from "../components/dashboard/NetworkMonitorSection";
 import { NetworkToolsSection } from "../components/dashboard/NetworkToolsSection";
 import { SpeedTestSection } from "../components/dashboard/SpeedTestSection";
@@ -73,11 +72,7 @@ function Dashboard() {
         error={dashboard.historyError}
         onRefresh={dashboard.loadMonitorHistory}
         setMonitorHistory={dashboard.setMonitorHistory}
-      />
-      <MonitorMetrics
-        jitter={dashboard.jitter}
-        packetLoss={dashboard.packetLoss}
-        averageLatency={dashboard.averageLatency}
+        justLastSample={true}
       />
       <NetworkToolsSection />
       <BottomNavigation />

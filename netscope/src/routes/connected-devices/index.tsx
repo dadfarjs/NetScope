@@ -9,6 +9,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { useEffect, useState } from "react";
 
 import { BottomNavigation } from "@/components/dashboard/BottomNavigation";
+import { DashboardLayout } from "@/components/dashboard/DashboardLayout";
 
 export const Route = createFileRoute("/connected-devices/")({
   component: RouteComponent,
@@ -49,7 +50,7 @@ function RouteComponent() {
   }, []);
 
   return (
-    <>
+    <DashboardLayout>
       <ConnectedDevicesPage
         devices={devices}
         router={routerInfo}
@@ -59,6 +60,6 @@ function RouteComponent() {
         onBack={() => navigate({ to: "/" })}
       />
       <BottomNavigation />
-    </>
+    </DashboardLayout>
   );
 }

@@ -6,19 +6,19 @@ const tools = [
     icon: <Globe size={19} aria-hidden="true" />,
     title: "DNS Lookup",
     detail: "Resolve domain names",
-    link: "/",
+    link: "/dns-lookup/",
   },
   {
     icon: <Zap size={19} aria-hidden="true" />,
     title: "HTTP Diagnostics",
     detail: "Inspect HTTP connectivity",
-    link: "/",
+    link: "/http-diagnostics/",
   },
   {
     icon: <Network size={19} aria-hidden="true" />,
     title: "Network Monitor",
     detail: "Monitor network activity",
-    link: "/",
+    link: "/network-monitor/",
   },
   {
     icon: <Smartphone size={19} aria-hidden="true" />,

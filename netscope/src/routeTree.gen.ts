@@ -11,8 +11,11 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ConnectedDevicesIndexRouteImport } from './routes/connected-devices/index'
+import { Route as DnsLookupIndexRouteImport } from './routes/dns-lookup/index'
 import { Route as HistoryIndexRouteImport } from './routes/history/index'
 import { Route as HistorySessionIdRouteImport } from './routes/history/$sessionId'
+import { Route as HttpDiagnosticsIndexRouteImport } from './routes/http-diagnostics/index'
+import { Route as NetworkMonitorIndexRouteImport } from './routes/network-monitor/index'
 import { Route as SettingsSettingsRouteImport } from './routes/settings/settings'
 import { Route as TestsIndexRouteImport } from './routes/tests/index'
 
@@ -26,6 +29,11 @@ const ConnectedDevicesIndexRoute = ConnectedDevicesIndexRouteImport.update({
   path: '/connected-devices/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DnsLookupIndexRoute = DnsLookupIndexRouteImport.update({
+  id: '/dns-lookup/',
+  path: '/dns-lookup/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const HistoryIndexRoute = HistoryIndexRouteImport.update({
   id: '/history/',
   path: '/history/',
@@ -34,6 +42,16 @@ const HistoryIndexRoute = HistoryIndexRouteImport.update({
 const HistorySessionIdRoute = HistorySessionIdRouteImport.update({
   id: '/history/$sessionId',
   path: '/history/$sessionId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HttpDiagnosticsIndexRoute = HttpDiagnosticsIndexRouteImport.update({
+  id: '/http-diagnostics/',
+  path: '/http-diagnostics/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NetworkMonitorIndexRoute = NetworkMonitorIndexRouteImport.update({
+  id: '/network-monitor/',
+  path: '/network-monitor/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SettingsSettingsRoute = SettingsSettingsRouteImport.update({
@@ -52,7 +70,10 @@ export interface FileRoutesByFullPath {
   '/history/$sessionId': typeof HistorySessionIdRoute
   '/settings/settings': typeof SettingsSettingsRoute
   '/connected-devices/': typeof ConnectedDevicesIndexRoute
+  '/dns-lookup/': typeof DnsLookupIndexRoute
   '/history/': typeof HistoryIndexRoute
+  '/http-diagnostics/': typeof HttpDiagnosticsIndexRoute
+  '/network-monitor/': typeof NetworkMonitorIndexRoute
   '/tests/': typeof TestsIndexRoute
 }
 export interface FileRoutesByTo {
@@ -60,7 +81,10 @@ export interface FileRoutesByTo {
   '/history/$sessionId': typeof HistorySessionIdRoute
   '/settings/settings': typeof SettingsSettingsRoute
   '/connected-devices': typeof ConnectedDevicesIndexRoute
+  '/dns-lookup': typeof DnsLookupIndexRoute
   '/history': typeof HistoryIndexRoute
+  '/http-diagnostics': typeof HttpDiagnosticsIndexRoute
+  '/network-monitor': typeof NetworkMonitorIndexRoute
   '/tests': typeof TestsIndexRoute
 }
 export interface FileRoutesById {
@@ -69,7 +93,10 @@ export interface FileRoutesById {
   '/history/$sessionId': typeof HistorySessionIdRoute
   '/settings/settings': typeof SettingsSettingsRoute
   '/connected-devices/': typeof ConnectedDevicesIndexRoute
+  '/dns-lookup/': typeof DnsLookupIndexRoute
   '/history/': typeof HistoryIndexRoute
+  '/http-diagnostics/': typeof HttpDiagnosticsIndexRoute
+  '/network-monitor/': typeof NetworkMonitorIndexRoute
   '/tests/': typeof TestsIndexRoute
 }
 export interface FileRouteTypes {
@@ -79,7 +106,10 @@ export interface FileRouteTypes {
     | '/history/$sessionId'
     | '/settings/settings'
     | '/connected-devices/'
+    | '/dns-lookup/'
     | '/history/'
+    | '/http-diagnostics/'
+    | '/network-monitor/'
     | '/tests/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -87,7 +117,10 @@ export interface FileRouteTypes {
     | '/history/$sessionId'
     | '/settings/settings'
     | '/connected-devices'
+    | '/dns-lookup'
     | '/history'
+    | '/http-diagnostics'
+    | '/network-monitor'
     | '/tests'
   id:
     | '__root__'
@@ -95,7 +128,10 @@ export interface FileRouteTypes {
     | '/history/$sessionId'
     | '/settings/settings'
     | '/connected-devices/'
+    | '/dns-lookup/'
     | '/history/'
+    | '/http-diagnostics/'
+    | '/network-monitor/'
     | '/tests/'
   fileRoutesById: FileRoutesById
 }
@@ -104,7 +140,10 @@ export interface RootRouteChildren {
   HistorySessionIdRoute: typeof HistorySessionIdRoute
   SettingsSettingsRoute: typeof SettingsSettingsRoute
   ConnectedDevicesIndexRoute: typeof ConnectedDevicesIndexRoute
+  DnsLookupIndexRoute: typeof DnsLookupIndexRoute
   HistoryIndexRoute: typeof HistoryIndexRoute
+  HttpDiagnosticsIndexRoute: typeof HttpDiagnosticsIndexRoute
+  NetworkMonitorIndexRoute: typeof NetworkMonitorIndexRoute
   TestsIndexRoute: typeof TestsIndexRoute
 }
 
@@ -124,6 +163,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ConnectedDevicesIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/dns-lookup/': {
+      id: '/dns-lookup/'
+      path: '/dns-lookup'
+      fullPath: '/dns-lookup/'
+      preLoaderRoute: typeof DnsLookupIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/history/': {
       id: '/history/'
       path: '/history'
@@ -136,6 +182,20 @@ declare module '@tanstack/react-router' {
       path: '/history/$sessionId'
       fullPath: '/history/$sessionId'
       preLoaderRoute: typeof HistorySessionIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/http-diagnostics/': {
+      id: '/http-diagnostics/'
+      path: '/http-diagnostics'
+      fullPath: '/http-diagnostics/'
+      preLoaderRoute: typeof HttpDiagnosticsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/network-monitor/': {
+      id: '/network-monitor/'
+      path: '/network-monitor'
+      fullPath: '/network-monitor/'
+      preLoaderRoute: typeof NetworkMonitorIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/settings/settings': {
@@ -160,7 +220,10 @@ const rootRouteChildren: RootRouteChildren = {
   HistorySessionIdRoute: HistorySessionIdRoute,
   SettingsSettingsRoute: SettingsSettingsRoute,
   ConnectedDevicesIndexRoute: ConnectedDevicesIndexRoute,
+  DnsLookupIndexRoute: DnsLookupIndexRoute,
   HistoryIndexRoute: HistoryIndexRoute,
+  HttpDiagnosticsIndexRoute: HttpDiagnosticsIndexRoute,
+  NetworkMonitorIndexRoute: NetworkMonitorIndexRoute,
   TestsIndexRoute: TestsIndexRoute,
 }
 export const routeTree = rootRouteImport

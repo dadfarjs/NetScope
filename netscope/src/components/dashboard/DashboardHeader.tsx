@@ -7,7 +7,7 @@ export function DashboardHeader() {
       <Link
         to="/settings/settings"
         aria-label="Open settings"
-        className="rounded-full border border-white/10 p-2.5 text-white/60"
+        className="rounded-full border border-white/10 hover:border-[#661ab8] p-2.5 text-white/60"
       >
         <Settings size={19} aria-hidden="true" />
       </Link>

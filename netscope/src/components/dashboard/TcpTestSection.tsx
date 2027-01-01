@@ -79,14 +79,17 @@ export function TcpTestSection({
           type="button"
           onClick={onRunTest}
           disabled={loading || !host.trim() || !isPortValid}
-          className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#330662] to-[#240247] py-3.5 text-sm font-semibold text-[#171321] shadow-[0_0_25px_rgba(169,146,255,0.18)] transition hover:brightness-110 disabled:opacity-50"
+          className="flex w-full items-center justify-center gap-2 rounded-xl bg-linear-to-r from-[#330662] to-[#240247] py-3.5 text-sm font-semibold text-[#171321] shadow-[0_0_15px_rgba(169,146,255,0.18)] transition hover:brightness-140 disabled:opacity-50"
         >
           <Play size={16} fill="currentColor" aria-hidden="true" />
           {loading ? "Testing connection..." : "Start test"}
         </button>
 
         {result && (
-          <p className="mt-4 text-center text-xs text-emerald-400" role="status">
+          <p
+            className="mt-4 text-center text-xs text-emerald-400"
+            role="status"
+          >
             Connection successful · {result.latencyMs} ms
           </p>
         )}
